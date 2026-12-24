@@ -21,16 +21,17 @@ function preloadImage(src: string): Promise<void> {
   })
 }
 
-export function AppLoader({ onDone }: { onDone: () => void }) {
+export function AppLoader({ onDone, waitForBike }: { onDone: () => void, waitForBike: boolean }) {
   const [progress, setProgress] = useState(0)
-  const [message, setMessage] = useState('Preparing visual system')
+  const [message, setMessage] = useState('Loading imagery')
   const [fadeOut, setFadeOut] = useState(false)
   const doneRef = useRef(false)
-  const startTimeRef = useRef<number>(Date.now())
 
   useEffect(() => {
+    const startTime = Date.now()
     let cancelled = false
-    let bikeProgress = 0
+    // Pages without the 3D scene never emit bike events, so don't wait for them.
+    let bikeProgress = waitForBike ? 0 : 100
     let imagesProgress = 0
     let fontsDone = false
     let windowDone = false
@@ -48,7 +49,7 @@ export function AppLoader({ onDone }: { onDone: () => void }) {
       const imagesReady = imagesProgress >= 100
       // Need at least fonts or window, but bike+images are critical
       if (bikeReady && imagesReady && fontsDone) {
-        const elapsed = Date.now() - startTimeRef.current
+        const elapsed = Date.now() - startTime
         const remaining = Math.max(0, MIN_DISPLAY_MS - elapsed)
         doneRef.current = true
         setProgress(100)
@@ -82,7 +83,6 @@ export function AppLoader({ onDone }: { onDone: () => void }) {
     }
 
     // 3. Preload critical images
-    setMessage('Loading imagery')
     let loadedImages = 0
     const totalImages = CRITICAL_IMAGES.length
     const onImageTick = () => {
@@ -147,7 +147,7 @@ export function AppLoader({ onDone }: { onDone: () => void }) {
       window.removeEventListener('cim:bike-ready', onBikeReady)
       window.removeEventListener('cim:bike-fallback', onBikeFallback)
     }
-  }, [onDone])
+  }, [onDone, waitForBike])
 
   return (
     <div className={`app-loader ${fadeOut ? 'app-loader--out' : ''}`} role="status" aria-live="polite" aria-label="Loading CIM site">

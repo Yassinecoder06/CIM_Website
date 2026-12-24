@@ -23,7 +23,7 @@ function hideNeedleLogo() {
       (el as HTMLElement).style.display = 'none'
       el.remove()
     })
-  } catch {}
+  } catch { /* ignore */ }
   try {
     const engineEl = document.querySelector('needle-engine') as unknown as { shadowRoot?: ShadowRoot }
     const sr = engineEl?.shadowRoot
@@ -40,7 +40,7 @@ function hideNeedleLogo() {
         }
       })
     }
-  } catch {}
+  } catch { /* ignore */ }
 }
 
 function hideNeedleLogoFromScene(runtime: unknown) {
@@ -51,17 +51,20 @@ function hideNeedleLogoFromScene(runtime: unknown) {
       const name = ((obj as { name?: string }).name ?? '').toLowerCase()
       if (name.includes('needle')) {
         const anyObj = obj as { visible?: boolean, removeFromParent?: () => void }
-        try { anyObj.removeFromParent?.() ?? (anyObj.visible = false) } catch {}
+        try {
+          if (anyObj.removeFromParent) anyObj.removeFromParent()
+          else anyObj.visible = false
+        } catch { /* ignore */ }
       }
       const mat = (obj as { material?: unknown }).material as { name?: string } | { name?: string }[] | undefined
       const mats = mat ? (Array.isArray(mat) ? mat : [mat]) : []
       for (const m of mats as Array<{ name?: string }>) {
         if ((m.name ?? '').toLowerCase().includes('needle')) {
-          try { (obj as { visible?: boolean }).visible = false } catch {}
+          try { (obj as { visible?: boolean }).visible = false } catch { /* ignore */ }
         }
       }
     })
-  } catch {}
+  } catch { /* ignore */ }
 }
 
 function hideCactusFromScene(runtime: unknown) {
@@ -90,7 +93,10 @@ function hideCactusFromScene(runtime: unknown) {
         if (obj.name.toLowerCase().includes('cactus')) toRemove.push(obj as never)
       })
       for (const obj of toRemove) {
-        try { obj.removeFromParent?.() ?? ((obj as { visible?: boolean }).visible = false) } catch { /* ignore */ }
+        try {
+          if (obj.removeFromParent) obj.removeFromParent()
+          else obj.visible = false
+        } catch { /* ignore */ }
       }
     }
   } catch { /* ignore */ }
@@ -101,7 +107,7 @@ function brandBikeWithCIM(runtime: unknown) {
   if (!scene?.traverse) return
   // Dynamic import avoids bundling Three in the test environment and keeps
   // the rebranding side-effect free if the loader fails.
-  // @ts-ignore
+  // @ts-expect-error -- the Needle build of three ships without type declarations
   void import('three').then(({ TextureLoader, SRGBColorSpace, CanvasTexture, RepeatWrapping }) => {
     const loader = new TextureLoader()
 
@@ -111,10 +117,9 @@ function brandBikeWithCIM(runtime: unknown) {
         // GLTF KHR_texture_transform uses offset 0,1 / scale 1,-1 to flip Y
         t.colorSpace = SRGBColorSpace
         t.flipY = false
-        // @ts-ignore offset/repeat exist on Texture
         if ((t as unknown as { offset?: unknown }).offset) {
-          try { (t as unknown as { offset: { set:(x:number,y:number)=>void } }).offset.set(0, 1); } catch {}
-          try { (t as unknown as { repeat: { set:(x:number,y:number)=>void } }).repeat.set(1, -1); } catch {}
+          try { (t as unknown as { offset: { set:(x:number,y:number)=>void } }).offset.set(0, 1); } catch { /* ignore */ }
+          try { (t as unknown as { repeat: { set:(x:number,y:number)=>void } }).repeat.set(1, -1); } catch { /* ignore */ }
         }
         t.needsUpdate = true
         if ('wrapS' in t) {
@@ -147,8 +152,8 @@ function brandBikeWithCIM(runtime: unknown) {
         t.colorSpace = SRGBColorSpace
         t.flipY = false
         // Handle KHR_texture_transform flip
-        try { (t as unknown as { offset: { set:(x:number,y:number)=>void } }).offset?.set(0, 1); } catch {}
-        try { (t as unknown as { repeat: { set:(x:number,y:number)=>void } }).repeat?.set(1, -1); } catch {}
+        try { (t as unknown as { offset: { set:(x:number,y:number)=>void } }).offset?.set(0, 1); } catch { /* ignore */ }
+        try { (t as unknown as { repeat: { set:(x:number,y:number)=>void } }).repeat?.set(1, -1); } catch { /* ignore */ }
         t.needsUpdate = true
       } catch { /* ignore */ }
       try {
@@ -189,11 +194,10 @@ function brandBikeWithCIM(runtime: unknown) {
           canvas.width = 512; canvas.height = 512
           const ctx = canvas.getContext('2d')!
           ctx.fillStyle = 'white'; ctx.fillRect(0, 0, 512, 512)
-          ctx.fillStyle = 'black'; ctx.font = 'bold 150px \"Space Grotesk\", sans-serif'
+          ctx.fillStyle = 'black'; ctx.font = 'bold 150px "Space Grotesk", sans-serif'
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
           ctx.save()
           ctx.translate(256, 250)
-          // @ts-ignore canvas transform
           ctx.transform(1, 0, 0.15, 1, 0, 0)
           ctx.fillText('I', 0, 0)
           ctx.restore()
@@ -288,12 +292,11 @@ function CimBikeSceneInstance({ reducedMotion }: { reducedMotion: boolean }) {
           runtime.renderer?.setPixelRatio?.(dpr)
           if (runtime.renderer?.shadowMap) runtime.renderer.shadowMap.enabled = false
           // Reduce power preference lag on mobile
-          try { (runtime as unknown as { renderer?: { powerPreference?: string } }).renderer!.powerPreference = 'high-performance' } catch {}
-        } catch {}
+          try { (runtime as unknown as { renderer?: { powerPreference?: string } }).renderer!.powerPreference = 'high-performance' } catch { /* ignore */ }
+        } catch { /* ignore */ }
         runtime.composer = null
         if (runtime.renderer) {
           runtime.renderer.autoClear = true
-          // @ts-ignore - three renderer
           if (runtime.renderer.domElement) runtime.renderer.domElement.style.willChange = 'transform'
         }
         if ((runtime as { mainCameraComponent?: { _backgroundColor?: { alpha:number }; applyClearFlags?: ()=>void } }).mainCameraComponent?._backgroundColor) {
@@ -334,10 +337,9 @@ function CimBikeSceneInstance({ reducedMotion }: { reducedMotion: boolean }) {
           const canvas = (runtime.renderer as unknown as { domElement?: HTMLCanvasElement })?.domElement
           if (canvas) {
             canvas.style.willChange = 'transform'
-            // @ts-ignore
             if (canvas.style) canvas.style.contain = 'strict'
           }
-        } catch {}
+        } catch { /* ignore */ }
         // Delete the cactus that appears at the end of the timeline (user request).
         // The original GLB contains Model/CactusBig which is enabled via an
         // ActivationTrack at t=28.3. Removing it from the scene keeps the
@@ -371,7 +373,7 @@ function CimBikeSceneInstance({ reducedMotion }: { reducedMotion: boolean }) {
                 const doc = document.documentElement
                 if (visible) doc.style.removeProperty('--cim-bike-paused')
                 else doc.style.setProperty('--cim-bike-paused', '1')
-              } catch {}
+              } catch { /* ignore */ }
               // Also try to pause the director if we can find it
               if (scrollFollowObj && typeof (scrollFollowObj as { damping?: unknown }).damping === 'number') {
                 // keep damping 0 for instant, no lerp lag
@@ -380,13 +382,13 @@ function CimBikeSceneInstance({ reducedMotion }: { reducedMotion: boolean }) {
             }, { threshold: 0, rootMargin: '200px' })
             obs.observe(storyEl)
             // Cleanup on dispose
-            const origDispose = () => { try { obs.disconnect() } catch {} }
+            const origDispose = () => { try { obs.disconnect() } catch { /* ignore */ } }
             // Attach to element for later cleanup (if needed)
             ;(element as unknown as { _cimBikeObserver?: IntersectionObserver })._cimBikeObserver = obs
             // Ensure observer is disconnected on unmount (handled in return below, but keep ref)
             void origDispose
           }
-        } catch {}
+        } catch { /* ignore */ }
       }
       setProgress(100)
       setMessage('Scene ready')

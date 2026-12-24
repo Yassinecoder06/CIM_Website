@@ -112,7 +112,7 @@ AutoLog*.txt
 .eslintcache
 .stylelintcache
 
-# Production / dev duplicates - not needed for VPS deploy (dist is built)
+# Production / dev duplicates - not needed for deploy (dist is built)
 # bike-scrollytelling is dev reference only - public/assets/cim-bike/Scroll Bike.glb is the deployed copy (same hash)
 # cim_photos are originals - public/assets/memories/ are the optimized served copies
 bike-scrollytelling/
