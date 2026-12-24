@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Navbar } from './components/Navbar'
 import { HomePage } from './pages/HomePage'
@@ -16,6 +16,8 @@ function ScrollManager() {
 
 export default function App() {
   const [ready, setReady] = useState(false)
+  const { pathname } = useLocation()
+  const handleLoaded = useCallback(() => setReady(true), [])
 
   useEffect(() => {
     // Allow background scroll only after loader is gone
@@ -30,7 +32,7 @@ export default function App() {
 
   return (
     <>
-      {!ready && <AppLoader onDone={() => setReady(true)} />}
+      {!ready && <AppLoader onDone={handleLoaded} waitForBike={pathname !== '/join'} />}
       <div className={`app-root ${ready ? 'app-root--ready' : 'app-root--loading'}`} aria-hidden={!ready} style={ready ? undefined : { visibility: 'hidden', pointerEvents: 'none' }}>
         <ScrollManager />
         <Navbar />

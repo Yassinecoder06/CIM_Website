@@ -26,8 +26,7 @@ export function JoinPage() {
         const url = new URL(origin)
         if (url.hostname === 'script.google.com') return true
         if (url.hostname.endsWith('.googleusercontent.com')) return true
-        if (url.hostname.endsWith('googleusercontent.com')) return true
-      } catch {}
+      } catch { /* not a valid origin */ }
       // Also allow site origins for local testing if someone misconfigured allowedReturnOrigins
       return false
     }

@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Use `npm run build`, `npm run lint`, and `npm test` before deployment. The build is a client-side app: configure your static host to rewrite unknown paths to `index.html` so a direct visit to `/join` works.
+Use `npm run build`, `npm run lint`, and `npm test` before deployment. The build is a client-side app: [`vercel.json`](vercel.json) rewrites unknown paths to `index.html` so a direct visit to `/join` works.
 
 ## Add content and assets
 
@@ -48,6 +48,6 @@ The handler validates all required fields again on the server, rejects non-allow
 
 ## Deployment notes
 
-- Upload the `dist/` directory after `npm run build`.
-- Add an SPA fallback/rewrite (`/* → /index.html`) on Netlify, Vercel, Cloudflare Pages, or equivalent.
+- The site is deployed on Vercel from this repository. Set the `VITE_*` variables from `.env.example` in the Vercel project settings; they are baked in at build time.
+- Page views are tracked with `@vercel/analytics`. Enable **Analytics** in the Vercel project dashboard to collect data.
 - Before publishing the real endpoint, remove `http://localhost:5173` from the Apps Script allow-list if it is no longer needed.

@@ -30,8 +30,7 @@ export function GetInTouch() {
         const url = new URL(origin)
         if (url.hostname === 'script.google.com') return true
         if (url.hostname.endsWith('.googleusercontent.com')) return true
-        if (url.hostname.endsWith('googleusercontent.com')) return true
-      } catch {}
+      } catch { /* not a valid origin */ }
       return false
     }
     function receiveMessage(event: MessageEvent) {
